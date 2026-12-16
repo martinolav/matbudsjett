@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="nb"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self';style-src 'unsafe-inline';img-src 'self';connect-src 'self';manifest-src 'self';worker-src 'self';base-uri 'none';form-action 'none'">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#f9f9f9" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#0b0b0b" media="(prefers-color-scheme:dark)">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Matbudsjett">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="ikon-192.png"><link rel="apple-touch-icon" href="ikon-180.png">
+
+<title>Matbudsjett</title>
+<style>
+:root{color-scheme:light;--flate:#fff;--side:#f9f9f9;--tekst:#191919;--svak:#666;--rutenett:#e7e7e7;--akse:#c2c2c2;--kant:rgba(11,11,11,.1);--s1:#257de0;--s2:#f47230;--valgt:#eaf3fe}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--flate:#191919;--side:#0b0b0b;--tekst:#efefef;--svak:#9c9c9c;--rutenett:#303030;--akse:#474747;--kant:rgba(255,255,255,.1);--s1:#338ced;--s2:#e76624;--valgt:#1d2b3b}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--side);color:var(--tekst);font:15px/1.45 system-ui,"Segoe UI",sans-serif}
+main{max-width:1080px;margin:auto;padding:28px 20px 60px}
+h1{font-size:22px;margin:0}h2{font-size:16px;margin:0 0 2px}
+.svak{color:var(--svak);font-size:13px}
+.filtre{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+button,select{font:inherit;color:inherit;background:var(--flate);border:1px solid var(--kant);border-radius:8px;padding:7px 12px;cursor:pointer}
+button:disabled{opacity:.35;cursor:default}
+button:focus-visible,select:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--s1);outline-offset:1px}
+[aria-pressed=true]{background:var(--valgt);border-color:var(--s1)}
+.gruppe{display:flex;gap:4px}
+.kort{background:var(--flate);border:1px solid var(--kant);border-radius:12px;padding:20px;margin-bottom:16px}
+.tall{display:flex;flex-wrap:wrap;gap:20px 48px;align-items:flex-end}
+.tall b{display:block;font-size:24px;font-weight:600}.tall .stor b{font-size:50px;line-height:1.1}
+#trumf{padding:8px 20px}#trumf details{border:0}#trumf summary{align-items:center}#trumf .tall{gap:8px 40px}#trumf b{font-size:17px;line-height:1.3}#trumf table{margin-top:8px}
+.to{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+@media(max-width:800px){.to{grid-template-columns:1fr}}
+.to>*{min-width:0}
+svg{display:block;width:100%;height:auto;overflow:visible}svg text{fill:var(--svak);font-size:12px}
+.sone{fill:transparent;cursor:pointer}.sone:hover,.sone:focus{fill:var(--tekst);fill-opacity:.05;outline:none}
+.sone.aktiv{fill:var(--s1);fill-opacity:.1}
+.forklaring{display:flex;gap:16px;font-size:13px;color:var(--svak);margin:8px 0}
+.forklaring i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+.rad{display:grid;grid-template-columns:150px 1fr 88px;gap:10px;align-items:center;width:100%;text-align:left;background:none;border:0;border-radius:6px;padding:6px}
+.rad:hover{background:var(--valgt)}.rad[aria-pressed=true]{background:var(--valgt)}
+.stolpe{height:14px;background:var(--s1);border-radius:0 4px 4px 0;min-width:1px}
+.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+table{width:100%;border-collapse:collapse;margin-top:8px}th{font-weight:400;color:var(--svak);font-size:13px;text-align:left}th.n{text-align:right}
+td,th{padding:6px 4px;border-bottom:1px solid var(--rutenett)}td:first-child{overflow-wrap:anywhere}
+details{border-bottom:1px solid var(--rutenett)}details table{margin:0 0 12px}
+summary::before{content:"›";color:var(--svak);width:8px}[open]>summary::before{transform:rotate(90deg)}
+summary{cursor:pointer;padding:9px 4px;display:flex;gap:12px}summary span:nth-of-type(2){flex:1}
+.mer{margin-top:12px}
+#tips{position:fixed;pointer-events:none;background:var(--flate);border:1px solid var(--kant);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.16);padding:8px 12px;font-size:13px;white-space:pre-line;display:none;z-index:2}
+</style></head><body><main id="innhold" hidden>
+<h1>Hva pengene går til i butikken</h1>
+<div class="svak" id="info"></div>
+<div class="filtre">
+ <div class="gruppe"><button id="forrige" aria-label="Forrige periode">‹</button><select id="periode" aria-label="Periode"></select><button id="neste" aria-label="Neste periode">›</button></div>
+ <div class="gruppe" id="kjeder"></div>
+ <button id="nullstill" hidden></button>
+</div>
+<section class="kort tall" id="tall"></section>
+<section class="kort" id="trumf" hidden><details><summary><div class="tall" id="trumftall"></div></summary><div class="svak" id="trumfinfo"></div><div id="ebtabell"></div></details></section>
+<section class="kort"><h2 id="mtittel"></h2><div class="svak">Trykk på en måned for å se den.</div><div class="forklaring" id="forklaring"></div><div id="graf"></div>
+<details><summary><span>Vis som tabell</span></summary><div id="mtabell"></div></details></section>
+<div class="to">
+<section class="kort"><h2>Kategorier</h2><div class="svak">Trykk på en kategori for å se varene og utviklingen.</div><div id="kategorier" style="margin-top:10px"></div></section>
+<section class="kort"><h2 id="vtittel"></h2><div id="varer"></div></section>
+</div>
+<section class="kort"><h2>Handleturer</h2><div id="turer"></div></section>
+</main><div id="tips" role="status"></div>
+<style>
+body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+[hidden]{display:none!important}
+button,select,input{min-height:44px}
+#las{max-width:420px;margin:12vh auto 0;padding:20px}
+#las input{font:inherit;font-size:16px;width:100%;padding:10px 12px;margin:16px 0 10px;border:1px solid var(--akse);border-radius:8px;background:var(--flate);color:inherit;text-transform:uppercase}
+#las button{width:100%;background:#2370cd;color:#fff}
+#melding{min-height:1.5em;margin-top:12px}
+#bunn{max-width:1080px;margin:-30px auto 0;padding:0 20px 30px;display:flex;flex-wrap:wrap;gap:8px}
+@media(max-width:600px){main{padding:18px 12px 50px}.kort{padding:16px}.rad{grid-template-columns:minmax(0,10em) 1fr 74px}}
+</style>
+<form id="las" hidden><h1>Matbudsjett</h1><div class="svak">Skriv inn koden fra PC-en. Du trenger bare å gjøre det én gang på denne telefonen.</div>
+<input id="kode" aria-label="Kode" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false"><button>Åpne</button></form>
+<div id="melding" class="svak" role="status" style="text-align:center;padding:0 20px"></div>
+<footer id="bunn" hidden><button id="kopier">Kopier koden</button><button id="glem">Fjern fra denne telefonen</button></footer>
+<script src="app.js"></script>
+</body></html>
