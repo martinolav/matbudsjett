@@ -29,12 +29,15 @@ button:focus-visible,select:focus-visible,summary:focus-visible,[tabindex]:focus
 @media(max-width:800px){.to{grid-template-columns:1fr}}
 .to>*{min-width:0}
 svg{display:block;width:100%;height:auto;overflow:visible}svg text{fill:var(--svak);font-size:12px}
-.sone{fill:transparent;cursor:pointer}.sone:hover,.sone:focus{fill:var(--tekst);fill-opacity:.05;outline:none}
+.sone{fill:transparent;cursor:pointer}.sone:focus{outline:none}.sone:focus-visible{fill:var(--tekst);fill-opacity:.08}
 .sone.aktiv{fill:var(--s1);fill-opacity:.1}
 .forklaring{display:flex;gap:16px;font-size:13px;color:var(--svak);margin:8px 0}
 .forklaring i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
 .rad{display:grid;grid-template-columns:150px 1fr 88px;gap:10px;align-items:center;width:100%;text-align:left;background:none;border:0;border-radius:6px;padding:6px}
-.rad:hover{background:var(--valgt)}.rad[aria-pressed=true]{background:var(--valgt)}
+.rad[aria-pressed=true]{background:var(--valgt)}
+button,summary,.sone{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+/* Bare med mus: på berøringsskjerm blir hover-fargen hengende igjen etter et trykk */
+@media(hover:hover) and (pointer:fine){.rad:not([aria-pressed=true]):hover{background:var(--rutenett)}.sone:not(.aktiv):hover{fill:var(--tekst);fill-opacity:.05}}
 .stolpe{height:14px;background:var(--s1);border-radius:0 4px 4px 0;min-width:1px}
 .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 table{width:100%;border-collapse:collapse;margin-top:8px}th{font-weight:400;color:var(--svak);font-size:13px;text-align:left}th.n{text-align:right}

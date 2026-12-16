@@ -8,8 +8,9 @@ const mnavn=m=>MND[+m.slice(5,7)-1]+" "+m.slice(0,4);
 const stor=s=>s[0].toUpperCase()+s.slice(1);
 function el(tag,attr={},...barn){const e=document.createElement(tag);for(const[a,v]of Object.entries(attr))a.startsWith("on")?e.addEventListener(a.slice(2),v):v!==false&&e.setAttribute(a,v);e.append(...barn);return e}
 function svg(tag,attr,tekst){const e=document.createElementNS("http://www.w3.org/2000/svg",tag);for(const[a,v]of Object.entries(attr))e.setAttribute(a,v);if(tekst)e.textContent=tekst;return e}
-function tips(e,tekst){const t=$("tips");t.textContent=tekst;t.style.display="block";const r=e.target.getBoundingClientRect(),x=e.clientX||r.x+r.width/2,y=e.clientY||r.y;t.style.left=Math.max(8,Math.min(x+14,innerWidth-t.offsetWidth-8))+"px";t.style.top=Math.max(8,y-t.offsetHeight-12)+"px"}
+function tips(e,tekst){if(e.type=="focus"?!e.target.matches(":focus-visible"):e.pointerType!="mouse")return;const t=$("tips");t.textContent=tekst;t.style.display="block";const r=e.target.getBoundingClientRect(),x=e.clientX||r.x+r.width/2,y=e.clientY||r.y;t.style.left=Math.max(8,Math.min(x+14,innerWidth-t.offsetWidth-8))+"px";t.style.top=Math.max(8,y-t.offsetHeight-12)+"px"}
 const skjul=()=>$("tips").style.display="none";
+addEventListener("scroll",skjul,{passive:true,capture:true});
 
 const naa=DATA.laget.slice(0,7),maneder=[];
 if(DATA.kjop.length)for(let[y,m]=DATA.kjop.at(-1).t.split("-").map(Number);;m==12?(y++,m=1):m++){const s=y+"-"+String(m).padStart(2,"0");maneder.push(s);if(s>=naa)break}
@@ -24,6 +25,7 @@ const pnavn=p=>!p?"hele perioden":p.length==4?"hele "+p:mnavn(p);
 
 const boks=(navn,verdi,under,k="")=>el("div",{class:k},el("span",{class:"svak"},navn),el("b",{},verdi),el("span",{class:"svak"},under||""));
 function tegn(){
+ skjul();
  const alle=iKjede(),her=iPeriode(alle,v.periode),total=sum(her);
  // filtre
  const valg=[...maneder].reverse();$("periode").value=v.periode;
